@@ -67,7 +67,7 @@ fun DownloadsScreen(
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = Foreground,
-            modifier = Modifier.padding(start = 20.dp, top = 24.dp, bottom = 16.dp)
+            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 16.dp)
         )
 
         if (state.downloads.isEmpty() && state.activeDownloads.isEmpty()) {

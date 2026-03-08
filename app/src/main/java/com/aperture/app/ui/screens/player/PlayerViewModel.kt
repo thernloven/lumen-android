@@ -405,6 +405,26 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.value = _uiState.value.copy(showNextEpisodeCountdown = false)
     }
 
+    fun playNextEpisode() {
+        val nextEp = _uiState.value.nextEpisode ?: return
+        dismissNextEpisodeCountdown()
+
+        viewModelScope.launch {
+            saveCurrentProgress()
+            subtitleManager.clear()
+            _uiState.value = _uiState.value.copy(
+                streamUrl = null,
+                currentSubtitleText = null,
+                activeSubtitleLanguage = null,
+                subtitleTracks = emptyList(),
+                initialSeekMs = 0L,
+                nextEpisode = null,
+                showNextEpisodeCountdown = false
+            )
+            loadPlayback(contentId, nextEp.season_number, nextEp.episode_number)
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         progressSaveJob?.cancel()

@@ -737,80 +737,28 @@ fun PlayerScreen(
             }
         }
 
-        // Next episode countdown
+        // Next episode button
         if (state.showNextEpisodeCountdown && state.nextEpisode != null) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 24.dp, bottom = 120.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Card.copy(alpha = 0.95f))
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                Button(
+                    onClick = { viewModel.playNextEpisode() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Accent,
+                        contentColor = Foreground
+                    ),
+                    shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(
-                        text = "Next Episode in ${state.nextEpisodeCountdown}s",
-                        fontSize = 13.sp,
-                        color = Muted
+                    Icon(
+                        Icons.Filled.SkipNext,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
                     )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "S${state.nextEpisode!!.season_number}E${state.nextEpisode!!.episode_number}",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Foreground
-                    )
-
-                    state.nextEpisode!!.title?.let {
-                        Text(
-                            text = it,
-                            fontSize = 12.sp,
-                            color = Muted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
-                                viewModel.dismissNextEpisodeCountdown()
-                                val ep = state.nextEpisode!!
-                                onNextEpisode(ep.season_number, ep.episode_number)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Accent,
-                                contentColor = Foreground
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Icon(
-                                Icons.Filled.SkipNext,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Play Next", fontSize = 13.sp)
-                        }
-
-                        Button(
-                            onClick = { viewModel.dismissNextEpisodeCountdown() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Border,
-                                contentColor = Foreground
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text("Cancel", fontSize = 13.sp)
-                        }
-                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Next Episode", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }

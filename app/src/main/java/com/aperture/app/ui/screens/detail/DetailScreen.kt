@@ -221,17 +221,43 @@ fun DetailScreen(
                     // Meta info row
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        var hasPrev = false
                         detail.year?.let {
                             Text(text = it.toString(), fontSize = 13.sp, color = Muted)
+                            hasPrev = true
                         }
-                        detail.runtime?.let {
-                            Text(text = "\u2022", fontSize = 13.sp, color = Muted)
-                            Text(text = "${it}m", fontSize = 13.sp, color = Muted)
+                        if (detail.type == "series" && detail.number_of_seasons != null) {
+                            if (hasPrev) Text(text = "\u2022", fontSize = 13.sp, color = Muted)
+                            Text(
+                                text = "${detail.number_of_seasons} Season${if (detail.number_of_seasons > 1) "s" else ""}",
+                                fontSize = 13.sp,
+                                color = Muted
+                            )
+                            hasPrev = true
+                        }
+                        if (detail.type != "series") {
+                            detail.runtime?.let {
+                                if (hasPrev) Text(text = "\u2022", fontSize = 13.sp, color = Muted)
+                                Icon(
+                                    Icons.Filled.Schedule,
+                                    contentDescription = "Runtime",
+                                    tint = Muted,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                val hours = it / 60
+                                val mins = it % 60
+                                Text(
+                                    text = if (hours > 0) "${hours}h ${mins}m" else "${mins}m",
+                                    fontSize = 13.sp,
+                                    color = Muted
+                                )
+                                hasPrev = true
+                            }
                         }
                         detail.rating?.let {
-                            Text(text = "\u2022", fontSize = 13.sp, color = Muted)
+                            if (hasPrev) Text(text = "\u2022", fontSize = 13.sp, color = Muted)
                             Icon(
                                 Icons.Filled.Star,
                                 contentDescription = "Rating",
@@ -245,34 +271,54 @@ fun DetailScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
-                        if (detail.type == "series" && detail.number_of_seasons != null) {
-                            Text(text = "\u2022", fontSize = 13.sp, color = Muted)
-                            Text(
-                                text = "${detail.number_of_seasons} Season${if (detail.number_of_seasons > 1) "s" else ""}",
-                                fontSize = 13.sp,
-                                color = Muted
-                            )
-                        }
                     }
 
-                    // Genre chips
-                    detail.genres?.let { genres ->
+                    // Certification + Genre chips
+                    val hasCert = !detail.certification.isNullOrEmpty()
+                    val hasGenres = !detail.genres.isNullOrEmpty()
+                    if (hasCert || hasGenres) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.horizontalScroll(rememberScrollState())
                         ) {
-                            genres.forEach { genre ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Card)
-                                        .border(1.dp, Border, RoundedCornerShape(6.dp))
-                                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                    Text(text = genre, fontSize = 11.sp, color = Muted)
+                            detail.certification?.let { cert ->
+                                if (cert.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(Foreground.copy(alpha = 0.1f))
+                                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = cert,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Foreground
+                                        )
+                                    }
                                 }
                             }
+                            detail.genres?.forEach { genre ->
+                                Text(
+                                    text = genre,
+                                    fontSize = 11.sp,
+                                    color = Muted
+                                )
+                            }
+                        }
+                    }
+
+                    // Tagline
+                    detail.tagline?.let { tagline ->
+                        if (tagline.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = tagline,
+                                fontSize = 12.sp,
+                                color = Muted,
+                                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                            )
                         }
                     }
 

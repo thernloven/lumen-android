@@ -133,7 +133,7 @@ fun SearchScreen(
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = Foreground,
-            modifier = Modifier.padding(start = 20.dp, top = 24.dp, bottom = 12.dp)
+            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 12.dp)
         )
 
         OutlinedTextField(

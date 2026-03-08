@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -77,7 +80,7 @@ fun LibraryScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -271,6 +274,34 @@ private fun LibraryGridItem(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
+
+            // Rating badge top-left
+            item.rating?.let { rating ->
+                if (rating > 0) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .padding(6.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color.Black.copy(alpha = 0.7f))
+                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.Star,
+                            contentDescription = "Rating",
+                            tint = Color(0xFFFACC15),
+                            modifier = Modifier.size(8.dp)
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = String.format("%.1f", rating),
+                            fontSize = 8.sp,
+                            color = Color(0xFFFACC15),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -284,23 +315,18 @@ private fun LibraryGridItem(
             overflow = TextOverflow.Ellipsis
         )
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            item.year?.let {
-                Text(text = it.toString(), fontSize = 10.sp, color = Muted)
-            }
-            item.rating?.let {
-                if (item.year != null) {
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = "\u2022", fontSize = 10.sp, color = Muted)
-                    Spacer(modifier = Modifier.width(4.dp))
-                }
-                Text(
-                    text = String.format("%.1f", it),
-                    fontSize = 10.sp,
-                    color = Accent,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+        val typeLabel = when (item.type) {
+            "series" -> "Series"
+            "movie" -> "Movie"
+            "documentary" -> "Doc"
+            else -> null
+        }
+        val meta = listOfNotNull(
+            item.year?.toString(),
+            typeLabel
+        ).joinToString(" · ")
+        if (meta.isNotEmpty()) {
+            Text(text = meta, fontSize = 10.sp, color = Muted)
         }
     }
 }
